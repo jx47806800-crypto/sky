@@ -133,6 +133,8 @@
         </div>
     </div>
 
+    <div class="hint-text">拖一切換視角</div>
+
     <script>
         const canvas = document.getElementById('universeCanvas');
         const ctx = canvas.getContext('2d');
@@ -142,6 +144,7 @@
         let speed = 0.004;
         let isDragging = false;
         let lastMouseX = 0;
+        let isPlaying = false;
 
         const stars = [];
         const ripples = [];
@@ -201,7 +204,7 @@
                 maxRadius: 120,
                 alpha: 0.8
             });
-        });
+        }, { passive: true });
 
         window.addEventListener('touchmove', (e) => {
             if (!isDragging) return;
@@ -209,7 +212,7 @@
             const dx = touch.clientX - lastMouseX;
             angle += dx * 0.005;
             lastMouseX = touch.clientX;
-        });
+        }, { passive: true });
 
         window.addEventListener('touchend', () => {
             isDragging = false;
@@ -222,7 +225,6 @@
                     y: Math.random() * height * 0.4,
                     vx: Math.random() * 6 + 6,
                     vy: Math.random() * 3 + 2,
-                    length: Math.random() * 80 + 50,
                     alpha: 1
                 });
             }
@@ -281,8 +283,8 @@
             ctx.save();
             ctx.beginPath();
             ctx.ellipse(cx, cy, orbitRx, orbitRy, 0, 0, Math.PI * 2);
-            ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
-            ctx.setLineDash();
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+            ctx.setLineDash([4, 6]);
             ctx.lineWidth = 1;
             ctx.stroke();
             ctx.restore();
@@ -302,6 +304,10 @@
             const sunGlow = ctx.createRadialGradient(sunX, sunY, 8, sunX, sunY, 95);
             sunGlow.addColorStop(0, 'rgba(255, 220, 120, 0.9)');
             sunGlow.addColorStop(0.35, 'rgba(255, 140, 50, 0.35)');
+            sunGlow.addColorStop(1, 'rgba(255, 100, 20, 0)');
+            ctx.fillStyle = sunGlow;
+            ctx.beginPath();
+
             sunGlow.addColorStop(1, 'rgba(255, 100, 20, 0)');
             ctx.fillStyle = sunGlow;
             ctx.beginPath();
