@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sun and Moon</title>
+    <title>太陽與地球 - 盧廣仲</title>
     <style>
         * {
             margin: 0;
@@ -25,7 +25,45 @@
             width: 100%;
             height: 100%;
             z-index: 1;
-            cursor: pointer;
+            cursor: grab;
+        }
+        #universeCanvas:active {
+            cursor: grabbing;
+        }
+        .song-header {
+            position: fixed;
+            top: 24px;
+            left: 28px;
+            z-index: 3;
+            pointer-events: none;
+            color: #fff;
+        }
+        .song-header h1 {
+            font-size: 1.45rem;
+            font-weight: 600;
+            letter-spacing: 0.15rem;
+            color: #fff5d6;
+            text-shadow: 0 0 14px rgba(255, 190, 90, 0.45);
+        }
+        .song-header p {
+            margin-top: 6px;
+            font-size: 0.85rem;
+            letter-spacing: 0.12rem;
+            color: rgba(210, 230, 255, 0.72);
+        }
+        .lyric-quote {
+            position: fixed;
+            bottom: 58px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 2;
+            text-align: center;
+            color: rgba(255, 248, 230, 0.85);
+            font-size: 0.98rem;
+            letter-spacing: 0.18rem;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
+            pointer-events: none;
+            white-space: nowrap;
         }
         .player-bar {
             position: fixed;
@@ -34,14 +72,15 @@
             z-index: 3;
             display: flex;
             flex-direction: column;
-            gap: 8px;
-            min-width: 250px;
-            background: rgba(15, 20, 40, 0.72);
-            padding: 12px 16px;
-            border-radius: 14px;
+            gap: 10px;
+            min-width: 290px;
+            background: rgba(12, 18, 36, 0.78);
+            padding: 14px 18px;
+            border-radius: 16px;
             border: 1px solid rgba(255, 255, 255, 0.16);
-            backdrop-filter: blur(8px);
+            backdrop-filter: blur(10px);
             color: #fff;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
         }
         .player-top {
             display: flex;
@@ -50,32 +89,34 @@
             gap: 10px;
         }
         .song-title {
-            font-size: 0.9rem;
+            font-size: 0.92rem;
             font-weight: 600;
-            letter-spacing: 0.08rem;
+            letter-spacing: 0.06rem;
             color: #eaf4ff;
         }
         .player-controls {
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: 6px;
         }
-        .player-controls button {
+        .player-controls button, .upload-btn {
             background: rgba(255, 255, 255, 0.12);
             color: #fff;
             border: 1px solid rgba(255, 255, 255, 0.25);
-            padding: 5px 12px;
+            padding: 5px 11px;
             border-radius: 8px;
             cursor: pointer;
-            font-size: 0.85rem;
-            transition: background 0.2s;
+            font-size: 0.8rem;
+            transition: all 0.2s;
+            display: inline-block;
         }
-        .player-controls button:hover {
+        .player-controls button:hover, .upload-btn:hover {
             background: rgba(255, 255, 255, 0.24);
         }
         .player-controls button.playing {
-            background: rgba(100, 185, 255, 0.35);
-            border-color: #82caff;
+            background: rgba(255, 185, 80, 0.35);
+            border-color: #ffcc70;
+            color: #fff7e6;
         }
         .progress-row {
             display: flex;
@@ -98,18 +139,31 @@
             width: 12px;
             height: 12px;
             border-radius: 50%;
-            background: #82caff;
+            background: #ffcc70;
             cursor: pointer;
-            box-shadow: 0 0 6px rgba(130, 202, 255, 0.8);
+            box-shadow: 0 0 8px rgba(255, 204, 112, 0.9);
+        }
+        .audio-source-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 0.75rem;
+            color: rgba(200, 220, 255, 0.72);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding-top: 8px;
+        }
+        #audioFileInput {
+            display: none;
         }
         .hint-text {
             position: fixed;
-            bottom: 24px;
+            bottom: 22px;
             left: 50%;
             transform: translateX(-50%);
             z-index: 2;
-            color: rgba(255, 255, 255, 0.45);
-            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.42);
+            font-size: 0.8rem;
             letter-spacing: 0.15rem;
             pointer-events: none;
         }
@@ -118,9 +172,14 @@
 <body>
     <canvas id="universeCanvas"></canvas>
 
+    <div class="song-header">
+        <h1>太陽與地球</h1>
+        <p>盧廣仲 Crowd Lu · 勵志論</p>
+    </div>
+
     <div class="player-bar">
         <div class="player-top">
-            <span class="song-title">Sun &amp; Moon</span>
+            <span class="song-title" id="trackLabel">太陽與地球</span>
             <div class="player-controls">
                 <button id="playBtn">播放</button>
                 <button id="resetBtn">重置</button>
@@ -128,34 +187,29 @@
         </div>
         <div class="progress-row">
             <span id="currentTime">0:00</span>
-            <input type="range" id="progressBar" min="0" max="180" value="0">
-            <span id="duration">3:00</span>
+            <input type="range" id="progressBar" min="0" max="100" value="0">
+            <span id="duration">0:00</span>
+        </div>
+        <div class="audio-source-row">
+            <span id="audioStatus">同資料夾檔名：sun_and_earth.mp3</span>
+            <label for="audioFileInput" class="upload-btn">選擇音檔</label>
+            <input type="file" id="audioFileInput" accept="audio/*">
         </div>
     </div>
 
-    <div class="hint-text">拖曳切換視角</div>
+    <div class="lyric-quote">誰要我們的心 遙遠的像 太陽與地球</div>
+    <div class="hint-text">拖曳畫面控制公轉視角 · 點擊產生星辰波紋</div>
+
+    <!-- 預設讀取與 HTML 同資料夾下的 sun_and_earth.mp3 -->
+    <audio id="audioPlayer" src="sun_and_earth.mp3" preload="metadata"></audio>
 
     <script>
         const canvas = document.getElementById('universeCanvas');
         const ctx = canvas.getContext('2d');
 
-        // 建立離屏 Canvas 用於繪製新月，避免 destination-out 挖穿背景星空
-        const moonCanvas = document.createElement('canvas');
-        moonCanvas.width = 60;
-        moonCanvas.height = 60;
-        const mCtx = moonCanvas.getContext('2d');
-        mCtx.beginPath();
-        mCtx.arc(30, 30, 18, 0, Math.PI * 2);
-        mCtx.fillStyle = '#dceeff';
-        mCtx.fill();
-        mCtx.globalCompositeOperation = 'destination-out';
-        mCtx.beginPath();
-        mCtx.arc(37, 25, 15, 0, Math.PI * 2);
-        mCtx.fill();
-
         let width, height, cx, cy;
-        let angle = 0;
-        let speed = 0.004;
+        let angle = -Math.PI / 4;
+        let baseSpeed = 0.0025;
         let isDragging = false;
         let lastMouseX = 0;
         let isPlaying = false;
@@ -174,13 +228,13 @@
         window.addEventListener('resize', resize);
         resize();
 
-        for (let i = 0; i < 220; i++) {
+        for (let i = 0; i < 240; i++) {
             stars.push({
                 x: Math.random() * width,
                 y: Math.random() * height,
                 radius: Math.random() * 1.6 + 0.3,
                 alpha: Math.random(),
-                delta: (Math.random() * 0.015 + 0.005) * (Math.random() < 0.5 ? 1 : -1)
+                delta: (Math.random() * 0.015 + 0.004) * (Math.random() < 0.5 ? 1 : -1)
             });
         }
 
@@ -191,7 +245,7 @@
                 x: e.clientX,
                 y: e.clientY,
                 radius: 2,
-                maxRadius: 120,
+                maxRadius: 130,
                 alpha: 0.8
             });
         });
@@ -216,7 +270,7 @@
                 x: touch.clientX,
                 y: touch.clientY,
                 radius: 2,
-                maxRadius: 120,
+                maxRadius: 130,
                 alpha: 0.8
             });
         }, { passive: true });
@@ -247,13 +301,9 @@
         }
 
         function drawBackground() {
-            const sunHeightFactor = Math.sin(angle);
-            const r1 = Math.max(3, Math.floor(15 + sunHeightFactor * 18));
-            const g1 = Math.max(3, Math.floor(20 + sunHeightFactor * 28));
-            const b1 = Math.max(8, Math.floor(42 + sunHeightFactor * 45));
-
-            const grad = ctx.createRadialGradient(cx, cy, 40, cx, cy, Math.max(width, height) * 0.85);
-            grad.addColorStop(0, `rgb(${r1}, ${g1}, ${b1})`);
+            const grad = ctx.createRadialGradient(cx, cy, 30, cx, cy, Math.max(width, height) * 0.85);
+            grad.addColorStop(0, '#1a1528');
+            grad.addColorStop(0.45, '#090c1c');
             grad.addColorStop(1, '#030308');
             ctx.fillStyle = grad;
             ctx.fillRect(0, 0, width, height);
@@ -292,57 +342,112 @@
             }
         }
 
-        function drawOrbitAndCelestials() {
-            const orbitRx = Math.min(width, height) * 0.34;
-            const orbitRy = Math.min(width, height) * 0.22;
+        function drawSolarSystem() {
+            const orbitRx = Math.min(width, height) * 0.36;
+            const orbitRy = Math.min(width, height) * 0.21;
 
             ctx.save();
             ctx.beginPath();
             ctx.ellipse(cx, cy, orbitRx, orbitRy, 0, 0, Math.PI * 2);
-            ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
-            ctx.setLineDash([4, 6]);
+            ctx.strokeStyle = 'rgba(130, 195, 255, 0.22)';
+            ctx.setLineDash([5, 7]);
+            ctx.lineWidth = 1.2;
+            ctx.stroke();
+            ctx.restore();
+
+            const earthX = cx + Math.cos(angle) * orbitRx;
+            const earthY = cy + Math.sin(angle) * orbitRy;
+            const isEarthInFront = Math.sin(angle) >= 0;
+
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.lineTo(earthX, earthY);
+            ctx.strokeStyle = 'rgba(255, 215, 130, 0.12)';
             ctx.lineWidth = 1;
             ctx.stroke();
             ctx.restore();
 
-            ctx.beginPath();
-            ctx.arc(cx, cy, 4, 0, Math.PI * 2);
-            ctx.fillStyle = 'rgba(255, 255, 255, 0.3)';
-            ctx.fill();
+            const drawSun = () => {
+                const pulse = isPlaying ? Math.sin(Date.now() * 0.005) * 8 : 0;
+                const sunGlow = ctx.createRadialGradient(cx, cy, 12, cx, cy, 135 + pulse);
+                sunGlow.addColorStop(0, 'rgba(255, 235, 150, 0.95)');
+                sunGlow.addColorStop(0.28, 'rgba(255, 160, 50, 0.45)');
+                sunGlow.addColorStop(0.65, 'rgba(255, 100, 20, 0.12)');
+                sunGlow.addColorStop(1, 'rgba(255, 80, 10, 0)');
+                ctx.fillStyle = sunGlow;
+                ctx.beginPath();
+                ctx.arc(cx, cy, 135 + pulse, 0, Math.PI * 2);
+                ctx.fill();
 
-            const sunX = cx + Math.cos(angle) * orbitRx;
-            const sunY = cy + Math.sin(angle) * orbitRy;
+                const coreGrad = ctx.createRadialGradient(cx - 6, cy - 6, 4, cx, cy, 34);
+                coreGrad.addColorStop(0, '#ffffff');
+                coreGrad.addColorStop(0.5, '#ffe484');
+                coreGrad.addColorStop(1, '#ff9d2e');
+                ctx.beginPath();
+                ctx.arc(cx, cy, 34, 0, Math.PI * 2);
+                ctx.fillStyle = coreGrad;
+                ctx.fill();
+            };
 
-            const moonAngle = angle + Math.PI;
-            const moonX = cx + Math.cos(moonAngle) * orbitRx;
-            const moonY = cy + Math.sin(moonAngle) * orbitRy;
+            const drawEarth = () => {
+                const earthGlow = ctx.createRadialGradient(earthX, earthY, 8, earthX, earthY, 46);
+                earthGlow.addColorStop(0, 'rgba(100, 195, 255, 0.65)');
+                earthGlow.addColorStop(0.5, 'rgba(60, 140, 255, 0.22)');
+                earthGlow.addColorStop(1, 'rgba(40, 100, 255, 0)');
+                ctx.fillStyle = earthGlow;
+                ctx.beginPath();
+                ctx.arc(earthX, earthY, 46, 0, Math.PI * 2);
+                ctx.fill();
 
-            // 太陽與光暈
-            const sunGlow = ctx.createRadialGradient(sunX, sunY, 8, sunX, sunY, 95);
-            sunGlow.addColorStop(0, 'rgba(255, 220, 120, 0.9)');
-            sunGlow.addColorStop(0.35, 'rgba(255, 140, 50, 0.35)');
-            sunGlow.addColorStop(1, 'rgba(255, 100, 20, 0)');
-            ctx.fillStyle = sunGlow;
-            ctx.beginPath();
-            ctx.arc(sunX, sunY, 95, 0, Math.PI * 2);
-            ctx.fill();
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(earthX, earthY, 16, 0, Math.PI * 2);
+                ctx.clip();
 
-            ctx.beginPath();
-            ctx.arc(sunX, sunY, 24, 0, Math.PI * 2);
-            ctx.fillStyle = '#fff5d6';
-            ctx.fill();
+                ctx.fillStyle = '#2575fc';
+                ctx.fillRect(earthX - 18, earthY - 18, 36, 36);
 
-            // 月亮與光暈
-            const moonGlow = ctx.createRadialGradient(moonX, moonY, 6, moonX, moonY, 75);
-            moonGlow.addColorStop(0, 'rgba(180, 220, 255, 0.75)');
-            moonGlow.addColorStop(0.4, 'rgba(110, 165, 255, 0.25)');
-            moonGlow.addColorStop(1, 'rgba(80, 130, 255, 0)');
-            ctx.fillStyle = moonGlow;
-            ctx.beginPath();
-            ctx.arc(moonX, moonY, 75, 0, Math.PI * 2);
-            ctx.fill();
+                ctx.fillStyle = '#4cd97b';
+                ctx.beginPath();
+                ctx.arc(earthX - 5, earthY - 4, 7, 0, Math.PI * 2);
+                ctx.arc(earthX + 7, earthY + 3, 6, 0, Math.PI * 2);
+                ctx.arc(earthX - 2, earthY + 9, 5, 0, Math.PI * 2);
+                ctx.fill();
 
-            ctx.drawImage(moonCanvas, moonX - 30, moonY - 30);
+                const angleToSun = Math.atan2(cy - earthY, cx - earthX);
+                const shadowX = earthX - Math.cos(angleToSun) * 8;
+                const shadowY = earthY - Math.sin(angleToSun) * 8;
+                const shadowGrad = ctx.createRadialGradient(
+                    earthX + Math.cos(angleToSun) * 6,
+                    earthY + Math.sin(angleToSun) * 6,
+                    2,
+                    shadowX,
+                    shadowY,
+                    22
+                );
+                shadowGrad.addColorStop(0, 'rgba(0, 0, 0, 0)');
+                shadowGrad.addColorStop(1, 'rgba(2, 6, 20, 0.78)');
+                ctx.fillStyle = shadowGrad;
+                ctx.fillRect(earthX - 18, earthY - 18, 36, 36);
+                ctx.restore();
+
+                const moonOrbitAngle = angle * 6;
+                const moonX = earthX + Math.cos(moonOrbitAngle) * 26;
+                const moonY = earthY + Math.sin(moonOrbitAngle) * 14;
+                ctx.beginPath();
+                ctx.arc(moonX, moonY, 3.2, 0, Math.PI * 2);
+                ctx.fillStyle = '#e6f0ff';
+                ctx.fill();
+            };
+
+            if (isEarthInFront) {
+                drawSun();
+                drawEarth();
+            } else {
+                drawEarth();
+                drawSun();
+            }
         }
 
         function drawRipples() {
@@ -350,7 +455,7 @@
                 const r = ripples[i];
                 ctx.beginPath();
                 ctx.arc(r.x, r.y, r.radius, 0, Math.PI * 2);
-                ctx.strokeStyle = `rgba(130, 202, 255, ${r.alpha})`;
+                ctx.strokeStyle = `rgba(255, 210, 130, ${r.alpha})`;
                 ctx.lineWidth = 1.5;
                 ctx.stroke();
 
@@ -367,107 +472,104 @@
             drawStars();
             spawnShootingStar();
             drawShootingStars();
-            drawOrbitAndCelestials();
+            drawSolarSystem();
             drawRipples();
 
             if (!isDragging) {
-                angle += isPlaying ? speed * 1.6 : speed;
+                angle += isPlaying ? baseSpeed * 1.8 : baseSpeed;
             }
             requestAnimationFrame(animate);
         }
 
         animate();
 
+        const audioPlayer = document.getElementById('audioPlayer');
         const playBtn = document.getElementById('playBtn');
         const resetBtn = document.getElementById('resetBtn');
         const progressBar = document.getElementById('progressBar');
         const currentTimeEl = document.getElementById('currentTime');
         const durationEl = document.getElementById('duration');
-
-        let elapsedSeconds = 0;
-        const totalSeconds = 180;
-        let timerInterval = null;
-        let audioCtx = null;
-        let synthInterval = null;
+        const audioFileInput = document.getElementById('audioFileInput');
+        const audioStatus = document.getElementById('audioStatus');
+        const trackLabel = document.getElementById('trackLabel');
 
         function formatTime(sec) {
+            if (!Number.isFinite(sec) || sec < 0) return '0:00';
             const m = Math.floor(sec / 60);
             const s = Math.floor(sec % 60);
             return `${m}:${s < 10 ? '0' : ''}${s}`;
         }
 
-        durationEl.textContent = formatTime(totalSeconds);
+        audioPlayer.addEventListener('loadedmetadata', () => {
+            progressBar.max = Math.floor(audioPlayer.duration) || 100;
+            durationEl.textContent = formatTime(audioPlayer.duration);
+            audioStatus.textContent = '音檔已就緒';
+        });
 
-        function playAmbientNote() {
-            if (!audioCtx) {
-                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        audioPlayer.addEventListener('error', () => {
+            audioStatus.textContent = '找不到音檔，請點「選擇音檔」';
+        });
+
+        audioPlayer.addEventListener('timeupdate', () => {
+            progressBar.value = Math.floor(audioPlayer.currentTime);
+            currentTimeEl.textContent = formatTime(audioPlayer.currentTime);
+            if (audioPlayer.duration) {
+                angle = -Math.PI / 4 + (audioPlayer.currentTime / audioPlayer.duration) * Math.PI * 2;
             }
-            if (audioCtx.state === 'suspended') {
-                audioCtx.resume();
-            }
-            const notes = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25];
-            const freq = notes[Math.floor(Math.random() * notes.length)];
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
+        });
 
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-
-            gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
-            gain.gain.exponentialRampToValueAtTime(0.06, audioCtx.currentTime + 0.8);
-            gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 3.2);
-
-            osc.connect(gain);
-            gain.connect(audioCtx.destination);
-
-            osc.start();
-            osc.stop(audioCtx.currentTime + 3.3);
-        }
-
-        function startPlayback() {
-            isPlaying = true;
-            playBtn.textContent = '暫停';
-            playBtn.classList.add('playing');
-            playAmbientNote();
-            synthInterval = setInterval(playAmbientNote, 2400);
-            timerInterval = setInterval(() => {
-                elapsedSeconds++;
-                if (elapsedSeconds >= totalSeconds) {
-                    elapsedSeconds = 0;
-                }
-                progressBar.value = elapsedSeconds;
-                currentTimeEl.textContent = formatTime(elapsedSeconds);
-            }, 1000);
-        }
-
-        function pausePlayback() {
+        audioPlayer.addEventListener('ended', () => {
             isPlaying = false;
             playBtn.textContent = '播放';
             playBtn.classList.remove('playing');
-            clearInterval(timerInterval);
-            clearInterval(synthInterval);
-        }
+        });
 
         playBtn.addEventListener('click', () => {
-            if (isPlaying) {
-                pausePlayback();
+            if (!isPlaying) {
+                audioPlayer.play().then(() => {
+                    isPlaying = true;
+                    playBtn.textContent = '暫停';
+                    playBtn.classList.add('playing');
+                }).catch(() => {
+                    audioStatus.textContent = '找不到音檔，請點「選擇音檔」';
+                });
             } else {
-                startPlayback();
+                audioPlayer.pause();
+                isPlaying = false;
+                playBtn.textContent = '播放';
+                playBtn.classList.remove('playing');
             }
         });
 
         resetBtn.addEventListener('click', () => {
-            pausePlayback();
-            elapsedSeconds = 0;
-            angle = 0;
+            audioPlayer.pause();
+            isPlaying = false;
+            playBtn.textContent = '播放';
+            playBtn.classList.remove('playing');
+            audioPlayer.currentTime = 0;
             progressBar.value = 0;
             currentTimeEl.textContent = '0:00';
+            angle = -Math.PI / 4;
         });
 
         progressBar.addEventListener('input', (e) => {
-            elapsedSeconds = Number(e.target.value);
-            currentTimeEl.textContent = formatTime(elapsedSeconds);
-            angle = (elapsedSeconds / totalSeconds) * Math.PI * 2;
+            const targetTime = Number(e.target.value);
+            audioPlayer.currentTime = targetTime;
+            currentTimeEl.textContent = formatTime(targetTime);
+        });
+
+        audioFileInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const url = URL.createObjectURL(file);
+            audioPlayer.src = url;
+            trackLabel.textContent = file.name.replace(/\.[^/.]+$/, '');
+            audioStatus.textContent = '已載入本機音檔';
+            audioPlayer.play().then(() => {
+                isPlaying = true;
+                playBtn.textContent = '暫停';
+                playBtn.classList.add('playing');
+            }).catch(() => {});
         });
     </script>
 </body>
