@@ -51,6 +51,51 @@
             letter-spacing: 0.12rem;
             color: rgba(210, 230, 255, 0.72);
         }
+        .yt-panel {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 3;
+            width: 320px;
+            background: rgba(12, 18, 36, 0.82);
+            padding: 12px;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            backdrop-filter: blur(10px);
+            color: #fff;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+        }
+        .yt-frame-wrap {
+            position: relative;
+            width: 100%;
+            padding-top: 56.25%;
+            border-radius: 10px;
+            overflow: hidden;
+            background: #000;
+        }
+        .yt-frame-wrap iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: 0;
+        }
+        .yt-footer {
+            margin-top: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.78rem;
+            color: rgba(220, 235, 255, 0.78);
+        }
+        .yt-footer a {
+            color: #ffcc70;
+            text-decoration: none;
+        }
+        .yt-footer a:hover {
+            text-decoration: underline;
+        }
         .lyric-quote {
             position: fixed;
             bottom: 58px;
@@ -64,97 +109,6 @@
             text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
             pointer-events: none;
             white-space: nowrap;
-        }
-        .player-bar {
-            position: fixed;
-            top: 20px;
-            right: 20px;
-            z-index: 3;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            min-width: 290px;
-            background: rgba(12, 18, 36, 0.78);
-            padding: 14px 18px;
-            border-radius: 16px;
-            border: 1px solid rgba(255, 255, 255, 0.16);
-            backdrop-filter: blur(10px);
-            color: #fff;
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
-        }
-        .player-top {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-        }
-        .song-title {
-            font-size: 0.92rem;
-            font-weight: 600;
-            letter-spacing: 0.06rem;
-            color: #eaf4ff;
-        }
-        .player-controls {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-        .player-controls button, .upload-btn {
-            background: rgba(255, 255, 255, 0.12);
-            color: #fff;
-            border: 1px solid rgba(255, 255, 255, 0.25);
-            padding: 5px 11px;
-            border-radius: 8px;
-            cursor: pointer;
-            font-size: 0.8rem;
-            transition: all 0.2s;
-            display: inline-block;
-        }
-        .player-controls button:hover, .upload-btn:hover {
-            background: rgba(255, 255, 255, 0.24);
-        }
-        .player-controls button.playing {
-            background: rgba(255, 185, 80, 0.35);
-            border-color: #ffcc70;
-            color: #fff7e6;
-        }
-        .progress-row {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            font-size: 0.75rem;
-            color: rgba(220, 235, 255, 0.8);
-        }
-        #progressBar {
-            flex: 1;
-            height: 4px;
-            appearance: none;
-            background: rgba(255, 255, 255, 0.2);
-            border-radius: 2px;
-            outline: none;
-            cursor: pointer;
-        }
-        #progressBar::-webkit-slider-thumb {
-            appearance: none;
-            width: 12px;
-            height: 12px;
-            border-radius: 50%;
-            background: #ffcc70;
-            cursor: pointer;
-            box-shadow: 0 0 8px rgba(255, 204, 112, 0.9);
-        }
-        .audio-source-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-            font-size: 0.75rem;
-            color: rgba(200, 220, 255, 0.72);
-            border-top: 1px solid rgba(255, 255, 255, 0.1);
-            padding-top: 8px;
-        }
-        #audioFileInput {
-            display: none;
         }
         .hint-text {
             position: fixed;
@@ -174,34 +128,26 @@
 
     <div class="song-header">
         <h1>太陽與地球</h1>
-        <p>盧廣仲 Crowd Lu · 勵志論</p>
+        <p>盧廣仲 Crowd Lu</p>
     </div>
 
-    <div class="player-bar">
-        <div class="player-top">
-            <span class="song-title" id="trackLabel">太陽與地球</span>
-            <div class="player-controls">
-                <button id="playBtn">播放</button>
-                <button id="resetBtn">重置</button>
-            </div>
+    <div class="yt-panel">
+        <div class="yt-frame-wrap">
+            <iframe
+                src="https://www.youtube.com/embed/i5YRIjxyJP8?rel=0"
+                title="盧廣仲 Crowd Lu【太陽與地球 Sun & Earth】Official Video"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowfullscreen>
+            </iframe>
         </div>
-        <div class="progress-row">
-            <span id="currentTime">0:00</span>
-            <input type="range" id="progressBar" min="0" max="100" value="0">
-            <span id="duration">0:00</span>
-        </div>
-        <div class="audio-source-row">
-            <span id="audioStatus">同資料夾檔名：sun_and_earth.mp3</span>
-            <label for="audioFileInput" class="upload-btn">選擇音檔</label>
-            <input type="file" id="audioFileInput" accept="audio/*">
+        <div class="yt-footer">
+            <span>太陽與地球 Sun &amp; Earth</span>
+            <a href="http://www.youtube.com/watch?v=i5YRIjxyJP8" target="_blank" rel="noopener">在 YouTube 開啟</a>
         </div>
     </div>
 
-    <div class="lyric-quote">誰要我們的心 遙遠的像 太陽與地球</div>
+    <div class="lyric-quote">誰要我們的心 遙遠得像 太陽與地球</div>
     <div class="hint-text">拖曳畫面控制公轉視角 · 點擊產生星辰波紋</div>
-
-    <!-- 預設讀取與 HTML 同資料夾下的 sun_and_earth.mp3 -->
-    <audio id="audioPlayer" src="sun_and_earth.mp3" preload="metadata"></audio>
 
     <script>
         const canvas = document.getElementById('universeCanvas');
@@ -209,10 +155,9 @@
 
         let width, height, cx, cy;
         let angle = -Math.PI / 4;
-        let baseSpeed = 0.0025;
+        let baseSpeed = 0.003;
         let isDragging = false;
         let lastMouseX = 0;
-        let isPlaying = false;
 
         const stars = [];
         const ripples = [];
@@ -369,7 +314,7 @@
             ctx.restore();
 
             const drawSun = () => {
-                const pulse = isPlaying ? Math.sin(Date.now() * 0.005) * 8 : 0;
+                const pulse = Math.sin(Date.now() * 0.005) * 6;
                 const sunGlow = ctx.createRadialGradient(cx, cy, 12, cx, cy, 135 + pulse);
                 sunGlow.addColorStop(0, 'rgba(255, 235, 150, 0.95)');
                 sunGlow.addColorStop(0.28, 'rgba(255, 160, 50, 0.45)');
@@ -476,101 +421,12 @@
             drawRipples();
 
             if (!isDragging) {
-                angle += isPlaying ? baseSpeed * 1.8 : baseSpeed;
+                angle += baseSpeed;
             }
             requestAnimationFrame(animate);
         }
 
         animate();
-
-        const audioPlayer = document.getElementById('audioPlayer');
-        const playBtn = document.getElementById('playBtn');
-        const resetBtn = document.getElementById('resetBtn');
-        const progressBar = document.getElementById('progressBar');
-        const currentTimeEl = document.getElementById('currentTime');
-        const durationEl = document.getElementById('duration');
-        const audioFileInput = document.getElementById('audioFileInput');
-        const audioStatus = document.getElementById('audioStatus');
-        const trackLabel = document.getElementById('trackLabel');
-
-        function formatTime(sec) {
-            if (!Number.isFinite(sec) || sec < 0) return '0:00';
-            const m = Math.floor(sec / 60);
-            const s = Math.floor(sec % 60);
-            return `${m}:${s < 10 ? '0' : ''}${s}`;
-        }
-
-        audioPlayer.addEventListener('loadedmetadata', () => {
-            progressBar.max = Math.floor(audioPlayer.duration) || 100;
-            durationEl.textContent = formatTime(audioPlayer.duration);
-            audioStatus.textContent = '音檔已就緒';
-        });
-
-        audioPlayer.addEventListener('error', () => {
-            audioStatus.textContent = '找不到音檔，請點「選擇音檔」';
-        });
-
-        audioPlayer.addEventListener('timeupdate', () => {
-            progressBar.value = Math.floor(audioPlayer.currentTime);
-            currentTimeEl.textContent = formatTime(audioPlayer.currentTime);
-            if (audioPlayer.duration) {
-                angle = -Math.PI / 4 + (audioPlayer.currentTime / audioPlayer.duration) * Math.PI * 2;
-            }
-        });
-
-        audioPlayer.addEventListener('ended', () => {
-            isPlaying = false;
-            playBtn.textContent = '播放';
-            playBtn.classList.remove('playing');
-        });
-
-        playBtn.addEventListener('click', () => {
-            if (!isPlaying) {
-                audioPlayer.play().then(() => {
-                    isPlaying = true;
-                    playBtn.textContent = '暫停';
-                    playBtn.classList.add('playing');
-                }).catch(() => {
-                    audioStatus.textContent = '找不到音檔，請點「選擇音檔」';
-                });
-            } else {
-                audioPlayer.pause();
-                isPlaying = false;
-                playBtn.textContent = '播放';
-                playBtn.classList.remove('playing');
-            }
-        });
-
-        resetBtn.addEventListener('click', () => {
-            audioPlayer.pause();
-            isPlaying = false;
-            playBtn.textContent = '播放';
-            playBtn.classList.remove('playing');
-            audioPlayer.currentTime = 0;
-            progressBar.value = 0;
-            currentTimeEl.textContent = '0:00';
-            angle = -Math.PI / 4;
-        });
-
-        progressBar.addEventListener('input', (e) => {
-            const targetTime = Number(e.target.value);
-            audioPlayer.currentTime = targetTime;
-            currentTimeEl.textContent = formatTime(targetTime);
-        });
-
-        audioFileInput.addEventListener('change', (e) => {
-            const file = e.target.files[0];
-            if (!file) return;
-            const url = URL.createObjectURL(file);
-            audioPlayer.src = url;
-            trackLabel.textContent = file.name.replace(/\.[^/.]+$/, '');
-            audioStatus.textContent = '已載入本機音檔';
-            audioPlayer.play().then(() => {
-                isPlaying = true;
-                playBtn.textContent = '暫停';
-                playBtn.classList.add('playing');
-            }).catch(() => {});
-        });
     </script>
 </body>
 </html>
